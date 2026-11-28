@@ -24,7 +24,7 @@ const UploadInput = z.object({
 
 export const uploadKbArticle = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => UploadInput.parse(d))
+  .validator((d: unknown) => UploadInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
 
@@ -106,7 +106,7 @@ const IdInput = z.object({ article_id: z.string().uuid() });
 
 export const deleteKbArticle = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => IdInput.parse(d))
+  .validator((d: unknown) => IdInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { data: row } = await supabase
@@ -135,7 +135,7 @@ const ListInput = z.object({ bootcamp_id: z.string().uuid() });
 
 export const listKbArticles = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => ListInput.parse(d))
+  .validator((d: unknown) => ListInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase } = context;
     const { data: rows, error } = await supabase
@@ -150,7 +150,7 @@ export const listKbArticles = createServerFn({ method: "POST" })
 
 export const retriggerKbArticleExtraction = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => IdInput.parse(d))
+  .validator((d: unknown) => IdInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { data: row } = await supabase

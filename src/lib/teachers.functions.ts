@@ -68,7 +68,7 @@ async function recordHistory(
 
 export const suspendTeacher = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => memberInput.parse(d))
+  .validator((d: unknown) => memberInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { member, profile } = await getMemberWithProfile(
@@ -99,7 +99,7 @@ export const suspendTeacher = createServerFn({ method: "POST" })
 
 export const removeTeacher = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => memberInput.parse(d))
+  .validator((d: unknown) => memberInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { member, profile } = await getMemberWithProfile(
@@ -127,7 +127,7 @@ export const removeTeacher = createServerFn({ method: "POST" })
 
 export const listTeacherHistory = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => historyInput.parse(d))
+  .validator((d: unknown) => historyInput.parse(d))
   .handler(async ({ data, context }) => {
     const { data: rows, error } = await context.supabase
       .from("teacher_history")
@@ -143,7 +143,7 @@ const userInput = z.object({ user_id: z.string().uuid() });
 
 export const getTeacherProfile = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => userInput.parse(d))
+  .validator((d: unknown) => userInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase } = context;
 

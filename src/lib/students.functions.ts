@@ -9,7 +9,7 @@ const ConsentInput = z.object({
 
 export const updateStudentConsent = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => ConsentInput.parse(d))
+  .validator((d: unknown) => ConsentInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
 

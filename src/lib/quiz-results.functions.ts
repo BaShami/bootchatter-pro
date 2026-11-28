@@ -26,7 +26,7 @@ export type LessonQuizResults = {
 
 export const getLessonQuizResults = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => Input.parse(d))
+  .validator((d: unknown) => Input.parse(d))
   .handler(async ({ data, context }): Promise<LessonQuizResults> => {
     const { supabase } = context;
 

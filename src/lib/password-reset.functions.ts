@@ -14,7 +14,7 @@ const actionInput = z.object({ request_id: z.string().uuid() });
  * Always returns ok shape to avoid email enumeration.
  */
 export const requestPasswordReset = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => emailInput.parse(d))
+  .validator((d: unknown) => emailInput.parse(d))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const email = data.email.toLowerCase();
@@ -107,7 +107,7 @@ function generateTempPassword(): string {
 /** Platform admin: auto-generate a temporary password, set it on the user, mark request actioned. */
 export const actionPasswordResetRequest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => actionInput.parse(d))
+  .validator((d: unknown) => actionInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { data: isAdmin } = await supabase.rpc("has_role", {

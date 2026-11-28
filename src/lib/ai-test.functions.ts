@@ -29,7 +29,7 @@ const AskInput = z.object({
 
 export const testAskQuestion = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => AskInput.parse(d))
+  .validator((d: unknown) => AskInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
 

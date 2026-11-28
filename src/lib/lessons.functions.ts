@@ -14,7 +14,7 @@ const ProcessInput = z.object({
  */
 export const processLesson = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => ProcessInput.parse(d))
+  .validator((d: unknown) => ProcessInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
 
@@ -138,7 +138,7 @@ const PublishInput = z.object({
  */
 export const setLessonPublished = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => PublishInput.parse(d))
+  .validator((d: unknown) => PublishInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
 
@@ -212,7 +212,7 @@ const ResyncInput = z.object({ lesson_id: z.string().uuid(), force: z.boolean().
 /** Force re-upload + re-attach to OpenAI vector store. Admin only. */
 export const resyncLessonToOpenAI = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => ResyncInput.parse(d))
+  .validator((d: unknown) => ResyncInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { data: lesson } = await supabase
@@ -236,7 +236,7 @@ const RefreshInput = z.object({ lesson_id: z.string().uuid() });
 /** Polls OpenAI for current vector-store-file status and updates DB. */
 export const refreshLessonSyncStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => RefreshInput.parse(d))
+  .validator((d: unknown) => RefreshInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { data: lesson } = await supabase
@@ -261,7 +261,7 @@ const FileIdInput = z.object({ file_id: z.string().uuid() });
 
 export const softDeleteLessonFile = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => FileIdInput.parse(d))
+  .validator((d: unknown) => FileIdInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { data: file } = await supabase
@@ -286,7 +286,7 @@ export const softDeleteLessonFile = createServerFn({ method: "POST" })
 
 export const restoreLessonFile = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => FileIdInput.parse(d))
+  .validator((d: unknown) => FileIdInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { data: file } = await supabase
@@ -316,7 +316,7 @@ const LessonIdInput = z.object({ lesson_id: z.string().uuid() });
 /** Teacher soft-delete: unpublish (if live) then mark deleted_at. */
 export const softDeleteLesson = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => LessonIdInput.parse(d))
+  .validator((d: unknown) => LessonIdInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { data: lesson } = await supabase
@@ -366,7 +366,7 @@ async function requirePlatformAdmin(supabase: any, userId: string) {
 /** Platform admin: restore a soft-deleted lesson (stays unpublished). */
 export const restoreLesson = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => LessonIdInput.parse(d))
+  .validator((d: unknown) => LessonIdInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     await requirePlatformAdmin(supabase, userId);
@@ -383,7 +383,7 @@ export const restoreLesson = createServerFn({ method: "POST" })
 /** Platform admin: hard-delete lesson row + storage files. */
 export const permanentlyDeleteLesson = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => LessonIdInput.parse(d))
+  .validator((d: unknown) => LessonIdInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     await requirePlatformAdmin(supabase, userId);

@@ -29,7 +29,7 @@ async function assertCanWrite(supabase: any, userId: string, bootcampId: string)
 /** Create an announcement and its recipient rows. */
 export const createAnnouncement = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => createInput.parse(d))
+  .validator((d: unknown) => createInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     await assertCanWrite(supabase, userId, data.bootcamp_id);
@@ -97,7 +97,7 @@ export const createAnnouncement = createServerFn({ method: "POST" })
 /** Send: POST one webhook per recipient, update statuses + counters. */
 export const sendAnnouncement = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => idInput.parse(d))
+  .validator((d: unknown) => idInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
 
@@ -216,7 +216,7 @@ export const sendAnnouncement = createServerFn({ method: "POST" })
 /** List announcements for a bootcamp. */
 export const listAnnouncements = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => bootcampInput.parse(d))
+  .validator((d: unknown) => bootcampInput.parse(d))
   .handler(async ({ data, context }) => {
     const { data: rows, error } = await context.supabase
       .from("announcements")
@@ -267,7 +267,7 @@ export const listAnnouncements = createServerFn({ method: "GET" })
 /** Get one announcement + its recipients (with student detail). */
 export const getAnnouncementDetail = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => idInput.parse(d))
+  .validator((d: unknown) => idInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase } = context;
     const { data: ann, error } = await supabase
@@ -294,7 +294,7 @@ export const getAnnouncementDetail = createServerFn({ method: "GET" })
 /** Update Make webhook URL for a bootcamp (admins only via RLS). */
 export const updateMakeWebhookUrl = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) =>
+  .validator((d: unknown) =>
     z
       .object({
         bootcamp_id: z.string().uuid(),
@@ -320,7 +320,7 @@ export const updateMakeWebhookUrl = createServerFn({ method: "POST" })
 /** Get webhook URL for a bootcamp (members only via RLS). */
 export const getBootcampWebhook = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => bootcampInput.parse(d))
+  .validator((d: unknown) => bootcampInput.parse(d))
   .handler(async ({ data, context }) => {
     const { data: row, error } = await context.supabase
       .from("bootcamp_settings")

@@ -21,7 +21,7 @@ const bootcampInput = z.object({ bootcamp_id: z.string().uuid() });
 /** Bootcamp admin (or platform admin) creates a teacher invite. */
 export const createTeacherInvite = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => createInput.parse(d))
+  .validator((d: unknown) => createInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const email = data.email.toLowerCase();
@@ -60,7 +60,7 @@ export const createTeacherInvite = createServerFn({ method: "POST" })
 /** List pending invites that touch a given bootcamp. */
 export const listBootcampInvites = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => bootcampInput.parse(d))
+  .validator((d: unknown) => bootcampInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase } = context;
     const { data: rows, error } = await supabase
@@ -75,7 +75,7 @@ export const listBootcampInvites = createServerFn({ method: "GET" })
 
 export const revokeInvite = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => idInput.parse(d))
+  .validator((d: unknown) => idInput.parse(d))
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase
       .from("invites")
@@ -87,7 +87,7 @@ export const revokeInvite = createServerFn({ method: "POST" })
 
 /** Public lookup for the invite acceptance page. */
 export const getInviteByToken = createServerFn({ method: "GET" })
-  .inputValidator((d: unknown) => tokenInput.parse(d))
+  .validator((d: unknown) => tokenInput.parse(d))
   .handler(async ({ data }) => {
     const { createClient } = await import("@supabase/supabase-js");
     const client = createClient(
@@ -104,7 +104,7 @@ export const getInviteByToken = createServerFn({ method: "GET" })
 
 /** Public: accept an invite — creates the auth user, profile, and bootcamp memberships. */
 export const acceptInvite = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => acceptInput.parse(d))
+  .validator((d: unknown) => acceptInput.parse(d))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
