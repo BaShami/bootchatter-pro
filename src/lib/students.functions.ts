@@ -3,13 +3,13 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const ConsentInput = z.object({
-  student_id: z.string().uuid(),
+  student_id: z.string().guid(),
   consent_status: z.enum(["pending", "granted", "revoked"]),
 });
 
 export const updateStudentConsent = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => ConsentInput.parse(d))
+  .validator((d: unknown) => ConsentInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
 

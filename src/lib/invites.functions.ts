@@ -3,25 +3,31 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 
 const createInput = z.object({
-  email: z.string().trim().email().max(255),
-  bootcamp_ids: z.array(z.string().uuid()).min(1).max(50),
+  email: z.string().trim().email("Enter a valid email").max(255),
+  bootcamp_ids: z
+    .array(z.string().guid("Pick a valid bootcamp"))
+    .min(1, "Pick at least one bootcamp.")
+    .max(50),
 });
 
 const acceptInput = z.object({
-  token: z.string().uuid(),
-  first_name: z.string().trim().min(1).max(80),
-  last_name: z.string().trim().min(1).max(80),
-  password: z.string().min(8).max(72),
+  token: z.string().guid(),
+  first_name: z.string().trim().min(1, "Please enter a first name.").max(80),
+  last_name: z.string().trim().min(1, "Please enter a last name.").max(80),
+  password: z
+    .string()
+    .min(8, "Please enter at least 8 characters.")
+    .max(72, "Password must be 72 characters or fewer."),
 });
 
-const tokenInput = z.object({ token: z.string().uuid() });
-const idInput = z.object({ id: z.string().uuid() });
-const bootcampInput = z.object({ bootcamp_id: z.string().uuid() });
+const tokenInput = z.object({ token: z.string().guid() });
+const idInput = z.object({ id: z.string().guid() });
+const bootcampInput = z.object({ bootcamp_id: z.string().guid() });
 
 /** Bootcamp admin (or platform admin) creates a teacher invite. */
 export const createTeacherInvite = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => createInput.parse(d))
+  .validator((d: unknown) => createInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const email = data.email.toLowerCase();
@@ -60,7 +66,7 @@ export const createTeacherInvite = createServerFn({ method: "POST" })
 /** List pending invites that touch a given bootcamp. */
 export const listBootcampInvites = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => bootcampInput.parse(d))
+  .validator((d: unknown) => bootcampInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase } = context;
     const { data: rows, error } = await supabase
@@ -75,7 +81,7 @@ export const listBootcampInvites = createServerFn({ method: "GET" })
 
 export const revokeInvite = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => idInput.parse(d))
+  .validator((d: unknown) => idInput.parse(d))
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase
       .from("invites")
@@ -87,7 +93,7 @@ export const revokeInvite = createServerFn({ method: "POST" })
 
 /** Public lookup for the invite acceptance page. */
 export const getInviteByToken = createServerFn({ method: "GET" })
-  .inputValidator((d: unknown) => tokenInput.parse(d))
+  .validator((d: unknown) => tokenInput.parse(d))
   .handler(async ({ data }) => {
     const { createClient } = await import("@supabase/supabase-js");
     const client = createClient(
@@ -104,7 +110,7 @@ export const getInviteByToken = createServerFn({ method: "GET" })
 
 /** Public: accept an invite — creates the auth user, profile, and bootcamp memberships. */
 export const acceptInvite = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => acceptInput.parse(d))
+  .validator((d: unknown) => acceptInput.parse(d))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 

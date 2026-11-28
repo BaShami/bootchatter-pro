@@ -40,7 +40,7 @@ import {
 } from "@/lib/announcements.functions";
 
 const searchSchema = z.object({
-  bootcamp_id: z.string().uuid().optional(),
+  bootcamp_id: z.string().guid().optional(),
   student_ids: z.string().optional(),
 });
 

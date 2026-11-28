@@ -3,19 +3,27 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const createInput = z.object({
-  bootcamp_id: z.string().uuid(),
-  title: z.string().trim().min(1).max(200),
-  message: z.string().trim().min(1).max(4000),
+  bootcamp_id: z.string().guid(),
+  title: z
+    .string()
+    .trim()
+    .min(1, "Please enter a title.")
+    .max(200, "Title must be 200 characters or fewer."),
+  message: z
+    .string()
+    .trim()
+    .min(1, "Please enter a message.")
+    .max(4000, "Message must be 4000 characters or fewer."),
   audience_type: z.enum(["all", "specific"]),
-  student_ids: z.array(z.string().uuid()).max(5000).nullable().optional(),
+  student_ids: z.array(z.string().guid()).max(5000).nullable().optional(),
   save_as_draft: z.boolean().optional(),
 });
 
 const idInput = z.object({
-  id: z.string().uuid(),
+  id: z.string().guid(),
   only_failed: z.boolean().optional(),
 });
-const bootcampInput = z.object({ bootcamp_id: z.string().uuid() });
+const bootcampInput = z.object({ bootcamp_id: z.string().guid() });
 
 async function assertCanWrite(supabase: any, userId: string, bootcampId: string) {
   const { data: isTeacher, error } = await supabase.rpc("is_bootcamp_teacher", {
@@ -29,7 +37,7 @@ async function assertCanWrite(supabase: any, userId: string, bootcampId: string)
 /** Create an announcement and its recipient rows. */
 export const createAnnouncement = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => createInput.parse(d))
+  .validator((d: unknown) => createInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     await assertCanWrite(supabase, userId, data.bootcamp_id);
@@ -97,7 +105,7 @@ export const createAnnouncement = createServerFn({ method: "POST" })
 /** Send: POST one webhook per recipient, update statuses + counters. */
 export const sendAnnouncement = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => idInput.parse(d))
+  .validator((d: unknown) => idInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
 
@@ -216,7 +224,7 @@ export const sendAnnouncement = createServerFn({ method: "POST" })
 /** List announcements for a bootcamp. */
 export const listAnnouncements = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => bootcampInput.parse(d))
+  .validator((d: unknown) => bootcampInput.parse(d))
   .handler(async ({ data, context }) => {
     const { data: rows, error } = await context.supabase
       .from("announcements")
@@ -267,7 +275,7 @@ export const listAnnouncements = createServerFn({ method: "GET" })
 /** Get one announcement + its recipients (with student detail). */
 export const getAnnouncementDetail = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => idInput.parse(d))
+  .validator((d: unknown) => idInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase } = context;
     const { data: ann, error } = await supabase
@@ -294,10 +302,10 @@ export const getAnnouncementDetail = createServerFn({ method: "GET" })
 /** Update Make webhook URL for a bootcamp (admins only via RLS). */
 export const updateMakeWebhookUrl = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) =>
+  .validator((d: unknown) =>
     z
       .object({
-        bootcamp_id: z.string().uuid(),
+        bootcamp_id: z.string().guid(),
         make_webhook_url: z
           .string()
           .trim()
@@ -320,7 +328,7 @@ export const updateMakeWebhookUrl = createServerFn({ method: "POST" })
 /** Get webhook URL for a bootcamp (members only via RLS). */
 export const getBootcampWebhook = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => bootcampInput.parse(d))
+  .validator((d: unknown) => bootcampInput.parse(d))
   .handler(async ({ data, context }) => {
     const { data: row, error } = await context.supabase
       .from("bootcamp_settings")

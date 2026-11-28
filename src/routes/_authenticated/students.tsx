@@ -54,7 +54,7 @@ import { updateStudentConsent } from "@/lib/students.functions";
 import { cn } from "@/lib/utils";
 
 const searchSchema = z.object({
-  highlight: z.string().uuid().optional(),
+  highlight: z.string().guid().optional(),
 });
 
 export const Route = createFileRoute("/_authenticated/students")({
@@ -65,23 +65,63 @@ export const Route = createFileRoute("/_authenticated/students")({
 
 const E164 = /^\+[1-9]\d{6,14}$/;
 const addSchema = z.object({
-  bootcamp_id: z.string().uuid("Pick a bootcamp"),
-  first_name: z.string().trim().min(1, "First name required").max(80),
-  last_name: z.string().trim().max(80).optional().or(z.literal("")),
-  email: z.string().trim().email().max(255).optional().or(z.literal("")),
+  bootcamp_id: z.string().guid("Pick a bootcamp"),
+  first_name: z
+    .string()
+    .trim()
+    .min(1, "Please enter a first name.")
+    .max(80, "First name must be 80 characters or fewer."),
+  last_name: z
+    .string()
+    .trim()
+    .max(80, "Last name must be 80 characters or fewer.")
+    .optional()
+    .or(z.literal("")),
+  email: z
+    .string()
+    .trim()
+    .email("Enter a valid email")
+    .max(255)
+    .optional()
+    .or(z.literal("")),
   phone_number: z.string().trim().regex(E164, "Use E.164 format e.g. +27820000000").max(20),
-  notes: z.string().trim().max(2000).optional().or(z.literal("")),
+  notes: z
+    .string()
+    .trim()
+    .max(2000, "Notes must be 2000 characters or fewer.")
+    .optional()
+    .or(z.literal("")),
   consent_status: z.enum(["pending", "granted", "revoked"]),
 });
 
 const editSchema = z.object({
-  first_name: z.string().trim().min(1, "First name required").max(80),
-  last_name: z.string().trim().max(80).optional().or(z.literal("")),
-  email: z.string().trim().email().max(255).optional().or(z.literal("")),
+  first_name: z
+    .string()
+    .trim()
+    .min(1, "Please enter a first name.")
+    .max(80, "First name must be 80 characters or fewer."),
+  last_name: z
+    .string()
+    .trim()
+    .max(80, "Last name must be 80 characters or fewer.")
+    .optional()
+    .or(z.literal("")),
+  email: z
+    .string()
+    .trim()
+    .email("Enter a valid email")
+    .max(255)
+    .optional()
+    .or(z.literal("")),
   phone_number: z.string().trim().regex(E164, "Use E.164 format e.g. +27820000000").max(20),
   enrollment_status: z.enum(["invited", "active", "suspended", "completed", "removed"]),
   consent_status: z.enum(["pending", "granted", "revoked"]),
-  notes: z.string().trim().max(2000).optional().or(z.literal("")),
+  notes: z
+    .string()
+    .trim()
+    .max(2000, "Notes must be 2000 characters or fewer.")
+    .optional()
+    .or(z.literal("")),
 });
 
 type Student = {

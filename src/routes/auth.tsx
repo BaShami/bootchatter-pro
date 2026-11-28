@@ -20,11 +20,14 @@ export const Route = createFileRoute("/auth")({
 
 const signInSchema = z.object({
   email: z.string().trim().email("Enter a valid email").max(255),
-  password: z.string().min(6, "At least 6 characters").max(72),
+  password: z
+    .string()
+    .min(6, "Please enter at least 6 characters.")
+    .max(72, "Password must be 72 characters or fewer."),
 });
 const signUpSchema = signInSchema.extend({
-  first_name: z.string().trim().min(1, "Required").max(80),
-  last_name: z.string().trim().min(1, "Required").max(80),
+  first_name: z.string().trim().min(1, "Please enter a first name.").max(80),
+  last_name: z.string().trim().min(1, "Please enter a last name.").max(80),
 });
 
 function AuthPage() {

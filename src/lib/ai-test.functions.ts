@@ -23,13 +23,17 @@ type AuthedSupabase = SupabaseClient<Database>;
 const _typeAnchor = createClient;
 
 const AskInput = z.object({
-  student_id: z.string().uuid(),
-  question: z.string().trim().min(2).max(2000),
+  student_id: z.string().guid(),
+  question: z
+    .string()
+    .trim()
+    .min(2, "Please enter at least 2 characters.")
+    .max(2000, "Question must be 2000 characters or fewer."),
 });
 
 export const testAskQuestion = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => AskInput.parse(d))
+  .validator((d: unknown) => AskInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
 

@@ -4,7 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export const triggerStudentOnboarding = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ student_id: z.string().uuid() }).parse(d))
+  .validator((d: unknown) => z.object({ student_id: z.string().guid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
 
