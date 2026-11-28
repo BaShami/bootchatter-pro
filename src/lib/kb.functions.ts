@@ -13,13 +13,17 @@ const ALLOWED_MIME = new Set([
 ]);
 
 const UploadInput = z.object({
-  bootcamp_id: z.string().uuid(),
-  title: z.string().trim().min(1).max(200),
+  bootcamp_id: z.string().guid(),
+  title: z
+    .string()
+    .trim()
+    .min(1, "Please enter a title.")
+    .max(200, "Title must be 200 characters or fewer."),
   tag: z.enum(["operational", "reference"]),
-  file_name: z.string().min(1).max(255),
-  file_type: z.string().min(1).max(255),
+  file_name: z.string().min(1, "Please choose a file.").max(255),
+  file_type: z.string().min(1, "File type is required.").max(255),
   file_size: z.number().int().positive().max(MAX_SIZE),
-  file_base64: z.string().min(1),
+  file_base64: z.string().min(1, "Please choose a file."),
 });
 
 export const uploadKbArticle = createServerFn({ method: "POST" })
@@ -102,7 +106,7 @@ export const uploadKbArticle = createServerFn({ method: "POST" })
     return { id: articleId };
   });
 
-const IdInput = z.object({ article_id: z.string().uuid() });
+const IdInput = z.object({ article_id: z.string().guid() });
 
 export const deleteKbArticle = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -131,7 +135,7 @@ export const deleteKbArticle = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-const ListInput = z.object({ bootcamp_id: z.string().uuid() });
+const ListInput = z.object({ bootcamp_id: z.string().guid() });
 
 export const listKbArticles = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

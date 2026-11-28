@@ -270,8 +270,17 @@ function EmptyState({ text }: { text: string }) {
 }
 
 const createSchema = z.object({
-  title: z.string().trim().min(2).max(180),
-  module_name: z.string().trim().max(120).optional().or(z.literal("")),
+  title: z
+    .string()
+    .trim()
+    .min(2, "Please enter at least 2 characters.")
+    .max(180, "Title must be 180 characters or fewer."),
+  module_name: z
+    .string()
+    .trim()
+    .max(120, "Module name must be 120 characters or fewer.")
+    .optional()
+    .or(z.literal("")),
   lesson_number: z.string().optional().or(z.literal("")),
   lesson_date: z.string().optional().or(z.literal("")),
 });

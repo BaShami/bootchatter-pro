@@ -39,11 +39,20 @@ export const Route = createFileRoute("/_authenticated/bootcamps/")({
 });
 
 const createSchema = z.object({
-  name: z.string().trim().min(2, "Name is too short").max(120),
-  description: z.string().trim().max(2000).optional().or(z.literal("")),
+  name: z
+    .string()
+    .trim()
+    .min(2, "Please enter at least 2 characters.")
+    .max(120, "Name must be 120 characters or fewer."),
+  description: z
+    .string()
+    .trim()
+    .max(2000, "Description must be 2000 characters or fewer.")
+    .optional()
+    .or(z.literal("")),
   start_date: z.string().optional().or(z.literal("")),
   end_date: z.string().optional().or(z.literal("")),
-  timezone: z.string().trim().min(1).max(80),
+  timezone: z.string().trim().min(1, "Please choose a timezone.").max(80),
   status: z.enum(["draft", "active", "completed", "archived"]),
 });
 

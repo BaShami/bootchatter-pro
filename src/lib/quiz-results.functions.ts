@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-const Input = z.object({ lesson_id: z.string().uuid() });
+const Input = z.object({ lesson_id: z.string().guid() });
 
 type QuizQuestion = { question: string; options: string[]; correct: string };
 type QuizAnswer = { question_index: number; answer: string; correct: boolean };

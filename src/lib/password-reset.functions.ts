@@ -2,8 +2,10 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 
-const emailInput = z.object({ email: z.string().trim().email().max(255) });
-const actionInput = z.object({ request_id: z.string().uuid() });
+const emailInput = z.object({
+  email: z.string().trim().email("Enter a valid email").max(255),
+});
+const actionInput = z.object({ request_id: z.string().guid() });
 
 /**
  * Public: request a password reset.

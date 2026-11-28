@@ -3,19 +3,27 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const createInput = z.object({
-  bootcamp_id: z.string().uuid(),
-  title: z.string().trim().min(1).max(200),
-  message: z.string().trim().min(1).max(4000),
+  bootcamp_id: z.string().guid(),
+  title: z
+    .string()
+    .trim()
+    .min(1, "Please enter a title.")
+    .max(200, "Title must be 200 characters or fewer."),
+  message: z
+    .string()
+    .trim()
+    .min(1, "Please enter a message.")
+    .max(4000, "Message must be 4000 characters or fewer."),
   audience_type: z.enum(["all", "specific"]),
-  student_ids: z.array(z.string().uuid()).max(5000).nullable().optional(),
+  student_ids: z.array(z.string().guid()).max(5000).nullable().optional(),
   save_as_draft: z.boolean().optional(),
 });
 
 const idInput = z.object({
-  id: z.string().uuid(),
+  id: z.string().guid(),
   only_failed: z.boolean().optional(),
 });
-const bootcampInput = z.object({ bootcamp_id: z.string().uuid() });
+const bootcampInput = z.object({ bootcamp_id: z.string().guid() });
 
 async function assertCanWrite(supabase: any, userId: string, bootcampId: string) {
   const { data: isTeacher, error } = await supabase.rpc("is_bootcamp_teacher", {
@@ -297,7 +305,7 @@ export const updateMakeWebhookUrl = createServerFn({ method: "POST" })
   .validator((d: unknown) =>
     z
       .object({
-        bootcamp_id: z.string().uuid(),
+        bootcamp_id: z.string().guid(),
         make_webhook_url: z
           .string()
           .trim()

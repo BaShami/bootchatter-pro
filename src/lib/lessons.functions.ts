@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const ProcessInput = z.object({
-  lesson_id: z.string().uuid(),
+  lesson_id: z.string().guid(),
   generate_metadata: z.boolean().default(false),
 });
 
@@ -124,7 +124,7 @@ Produce JSON with this exact shape:
   });
 
 const PublishInput = z.object({
-  lesson_id: z.string().uuid(),
+  lesson_id: z.string().guid(),
   publish: z.boolean(),
 });
 
@@ -207,7 +207,7 @@ export const setLessonPublished = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-const ResyncInput = z.object({ lesson_id: z.string().uuid(), force: z.boolean().default(true) });
+const ResyncInput = z.object({ lesson_id: z.string().guid(), force: z.boolean().default(true) });
 
 /** Force re-upload + re-attach to OpenAI vector store. Admin only. */
 export const resyncLessonToOpenAI = createServerFn({ method: "POST" })
@@ -231,7 +231,7 @@ export const resyncLessonToOpenAI = createServerFn({ method: "POST" })
     return syncLessonToVectorStore(lesson.id, data.force, { waitForReady: false });
   });
 
-const RefreshInput = z.object({ lesson_id: z.string().uuid() });
+const RefreshInput = z.object({ lesson_id: z.string().guid() });
 
 /** Polls OpenAI for current vector-store-file status and updates DB. */
 export const refreshLessonSyncStatus = createServerFn({ method: "POST" })
@@ -256,7 +256,7 @@ export const refreshLessonSyncStatus = createServerFn({ method: "POST" })
     return { outcome };
   });
 
-const FileIdInput = z.object({ file_id: z.string().uuid() });
+const FileIdInput = z.object({ file_id: z.string().guid() });
 
 
 export const softDeleteLessonFile = createServerFn({ method: "POST" })
@@ -311,7 +311,7 @@ export const restoreLessonFile = createServerFn({ method: "POST" })
 
 // ---------------- Lesson soft-delete / recycle bin ----------------
 
-const LessonIdInput = z.object({ lesson_id: z.string().uuid() });
+const LessonIdInput = z.object({ lesson_id: z.string().guid() });
 
 /** Teacher soft-delete: unpublish (if live) then mark deleted_at. */
 export const softDeleteLesson = createServerFn({ method: "POST" })

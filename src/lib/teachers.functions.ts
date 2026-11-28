@@ -3,11 +3,11 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const memberInput = z.object({
-  bootcamp_id: z.string().uuid(),
-  member_id: z.string().uuid(),
+  bootcamp_id: z.string().guid(),
+  member_id: z.string().guid(),
 });
 
-const historyInput = z.object({ bootcamp_id: z.string().uuid() });
+const historyInput = z.object({ bootcamp_id: z.string().guid() });
 
 type AuthContext = {
   supabase: {
@@ -139,7 +139,7 @@ export const listTeacherHistory = createServerFn({ method: "GET" })
     return { history: rows ?? [] };
   });
 
-const userInput = z.object({ user_id: z.string().uuid() });
+const userInput = z.object({ user_id: z.string().guid() });
 
 export const getTeacherProfile = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
